@@ -537,7 +537,7 @@ document.getElementById('geoBtn').addEventListener('click',()=>{
   watchId=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:4000,timeout:20000});
 });
 
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!sessionStorage.getItem("omra_sw")){sessionStorage.setItem("omra_sw","1");location.reload()}})}
 </script>
 </body>
 </html>
