@@ -83,6 +83,12 @@ section.active{display:block}
 .geo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .geo .dot{width:9px;height:9px;border-radius:50%;background:#C9BFA9}
 .geo .dot.on{background:#2F6B52;box-shadow:0 0 0 4px rgba(47,107,82,.15)}
+details.more{margin:16px 0;border:1px solid rgba(120,100,70,.18);border-radius:14px;padding:0 14px;background:rgba(255,255,255,.35)}
+details.more summary{cursor:pointer;padding:13px 0;font-size:14px;color:#7a684a;letter-spacing:.02em;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary:after{content:' +';float:right}
+details.more[open] summary:after{content:' –'}
+details.more[open] summary{border-bottom:1px solid rgba(120,100,70,.12);margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -101,6 +107,7 @@ section.active{display:block}
       <div class="p-sub">Cochez chaque étape accomplie. Tout reste sur votre téléphone.</div>
     </div>
   </div>
+  <p class="lead">Rien n’est à réussir : avancez à votre rythme, un geste après l’autre. Ce que vous cochez reste sur ce téléphone.</p>
   <div id="steps"></div>
 </section>
 
@@ -226,7 +233,7 @@ const STEPS=[
     <li><strong>Le vêtement d’ihrâm.</strong> Le revêtir avant le mîqât, comme expliqué ci-dessous.</li>
     <li><strong>L’intention</strong>, au mîqât : c’est l’étape suivante.</li>
   </ol>
-  <div class="note"><strong>Hommes.</strong> L’izâr est la pièce du bas : on la noue à la taille, assez haut pour couvrir du nombril aux genoux, et on la fixe avec une ceinture ou une épingle. Le ridâ est la pièce du haut : on le pose sur les deux épaules, sans le nouer, et on le rejette sur l’épaule gauche quand la droite doit rester découverte pendant le tawâf. Les sandales aux pieds, la tête découverte, aucun vêtement cousu.</div>
+  <details class="more"><summary>Comprendre l’ihrâm : le vêtement et les interdits</summary><div class="note"><strong>Hommes.</strong> L’izâr est la pièce du bas : on la noue à la taille, assez haut pour couvrir du nombril aux genoux, et on la fixe avec une ceinture ou une épingle. Le ridâ est la pièce du haut : on le pose sur les deux épaules, sans le nouer, et on le rejette sur l’épaule gauche quand la droite doit rester découverte pendant le tawâf. Les sandales aux pieds, la tête découverte, aucun vêtement cousu.</div>
   <div class="note"><strong>Femmes.</strong> Des vêtements amples et couvrants, sans parfum. Rien n’est imposé de particulier : la simplicité et la pudeur suffisent.</div><div class="note"><strong>Une fois en ihrâm, ce qui est interdit.</strong>
   <ul>
     <li>Couper les cheveux ou les ongles, se raser, s’épiler.</li>
@@ -236,7 +243,7 @@ const STEPS=[
     <li>Pour les hommes : vêtements cousus, tête couverte, chaussures fermées. Pour les femmes : le voile sur le visage et les gants.</li>
     <li>Se disputer, pécher, tenir des propos grossiers — « point d’obscénité, point de péché, point de dispute pendant le pèlerinage » (Coran 2, 197).</li>
   </ul>
-  <p>Un manquement par oubli n’annule pas la Omra ; la Loi prévoit une compensation, à préciser avec une personne de science.</p></div>},
+  <p>Un manquement par oubli n’annule pas la Omra ; la Loi prévoit une compensation, à préciser avec une personne de science.</p></div></details>},
  {id:"2",t:"Le mîqât : l’intention",h:"Entrer en état de sacralisation",
   body:`<p>Depuis votre hôtel, au mîqât, ou depuis chez vous si vous êtes de Médine, formulez l’intention :</p>
   ${ayah("niyyah")}
