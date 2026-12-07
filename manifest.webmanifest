@@ -1,7 +1,7 @@
 {
-  "name": "Omra â€” guide du pÃ¨lerin",
-  "short_name": "Omra",
-  "description": "Guide pas Ã  pas de la Omra, avec invocations audio, hors ligne.",
+  "name": "Ma Omra pas à pas",
+  "short_name": "Ma Omra",
+  "description": "Guide pas à pas de la Omra, avec invocations audio, hors ligne.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
