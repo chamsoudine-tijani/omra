@@ -74,6 +74,15 @@ section.active{display:block}
 .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:86px;background:var(--green);color:#F3E7CB;padding:9px 16px;border-radius:999px;font-size:.8rem;opacity:0;transition:.25s;pointer-events:none;z-index:9}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.livebar{position:fixed;left:50%;transform:translateX(-50%) translateY(-120%);top:12px;background:var(--green);color:#F3E7CB;padding:10px 16px;border-radius:14px;font-size:.85rem;line-height:1.35;box-shadow:0 6px 20px rgba(11,42,34,.25);z-index:20;max-width:92%;text-align:center;transition:transform .3s}
+.livebar.show{transform:translateX(-50%) translateY(0)}
+.place .num{background:#B08D57;font-size:1rem}
+.place .body p{font-size:.88rem}
+.place .dist{font-size:.75rem;color:#8A7A5C;margin-top:2px}
+.geo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.geo .dot{width:9px;height:9px;border-radius:50%;background:#C9BFA9}
+.geo .dot.on{background:#2F6B52;box-shadow:0 0 0 4px rgba(47,107,82,.15)}
 </style>
 </head>
 <body>
@@ -157,14 +166,29 @@ section.active{display:block}
     En cas de doute, revenez à votre maître ou à un savant de confiance.
   </div>
 </section>
+
+<section id="s-lieux">
+  <h2>Autour de vous</h2>
+  <p class="lead">L’application reconnaît le lieu où vous vous trouvez et vous en donne l’histoire. La position vient du satellite : elle fonctionne sans réseau.</p>
+  <div class="card">
+    <div class="geo"><span class="dot" id="geoDot"></span><div class="t" id="geoTxt">Vous n’êtes pas encore localisé</div></div>
+    <div class="h" id="geoSub">Activez la position pour que le guide vous accompagne.</div>
+    <div class="row"><button id="geoBtn">Me localiser</button></div>
+  </div>
+  <div id="places"></div>
+  <p class="note">Votre position reste sur l’appareil : elle n’est ni enregistrée ni envoyée.</p>
+</section>
+
 </div>
 
+<div class="livebar" id="livebar"></div>
 <div class="toast" id="toast"></div>
 
 <nav>
   <a href="#parcours" class="active" data-tab="parcours"><span class="ic">◉</span>Parcours</a>
   <a href="#duas" data-tab="duas"><span class="ic">✦</span>Invocations</a>
   <a href="#reperes" data-tab="reperes"><span class="ic">☰</span>Repères</a>
+  <a href="#lieux" data-tab="lieux"><span class="ic">◎</span>Lieux</a>
 </nav>
 
 <script>
@@ -372,6 +396,102 @@ document.getElementById("reset").addEventListener("click",()=>{
 
 let tmr;
 function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove("show"),2400)}
+
+
+/* ---- Lieux ---- */
+const PLACES=[
+ {id:'nabawi',n:'Masjid an-Nabawi',v:'Médine',lat:24.4674061,lon:39.6110589,
+  txt:'Bâtie par le Prophète ﷺ dès son arrivée à Médine en 622. Sa maison et sa chaire s’y trouvaient, et il y repose, dans la chambre de ‘Aïcha, auprès d’Abou Bakr et de ‘Omar.',
+  isl:'Une prière dans cette mosquée vaut mille prières ailleurs, hormis la Mosquée Sacrée.',src:'Bukhârî et Muslim'},
+ {id:'rawdah',n:'La Rawdah',v:'Médine',lat:24.4675013,lon:39.6112513,
+  txt:'L’espace entre la maison du Prophète ﷺ et sa chaire, aujourd’hui signalé à l’intérieur de la mosquée.',
+  isl:'« Entre ma maison et ma chaire, il y a un jardin des jardins du Paradis. »',src:'Bukhârî 1195'},
+ {id:'quba',n:'Masjid Quba',v:'Médine',lat:24.4393911,lon:39.6173007,
+  txt:'La première mosquée bâtie en Islam, fondée par le Prophète ﷺ à son arrivée, avant d’entrer dans Médine.',
+  isl:'« Celui qui se purifie chez lui, puis se rend à Quba et y accomplit une prière, obtient la récompense d’une ‘omra. »',src:'Ibn Mâja 1412'},
+ {id:'qiblatayn',n:'Masjid al-Qiblatayn',v:'Médine',lat:24.484122,lon:39.5789562,
+  txt:'C’est ici que la qibla fut changée de Jérusalem vers la Ka‘ba, en l’an 2 de l’Hégire (624). La mosquée garde le souvenir des deux directions.',
+  isl:'« Tourne ton visage vers la Mosquée Sacrée. »',src:'Coran 2:144 ; Bukhârî'},
+ {id:'baqi',n:'Jannat al-Baqî‘',v:'Médine',lat:24.4671678,lon:39.6135148,
+  txt:'Le plus ancien cimetière de Médine. Y reposent de nombreux Compagnons et des proches du Prophète ﷺ.',
+  isl:'Le Prophète ﷺ s’y rendait saluer les gens du cimetière et demander pardon pour eux.',src:'Muslim 974'},
+ {id:'uhud',n:'Mont Uhud',v:'Médine',lat:24.5217701,lon:39.6260059,
+  txt:'La bataille d’Uhud s’y déroula en l’an 3 de l’Hégire (625), à cinq kilomètres au nord de Médine. Les archers quittèrent leur poste et la cavalerie de Khâlid renversa la bataille.',
+  isl:'Environ soixante-dix Compagnons y furent martyrisés, dont Hamza, l’oncle du Prophète ﷺ, enterrés là où ils étaient tombés.',src:'Bukhârî 1343'},
+ {id:'kaaba',n:'La Ka‘ba',v:'La Mecque',lat:21.4225453,lon:39.8261901,
+  txt:'Le sanctuaire bâti par Ibrâhîm et Ismâ‘îl, vers lequel se tournent tous les musulmans dans leur prière.',
+  isl:'« Et quand Nous fîmes de la Maison un lieu de rassemblement et d’asile. »',src:'Coran 2:125'},
+ {id:'aisha',n:'Masjid ‘Aïcha (Tan‘îm)',v:'La Mecque',lat:21.4676694,lon:39.8013397,
+  txt:'À environ sept kilomètres du Haram : le lieu où l’on entre en ihrâm pour une ‘omra lorsque l’on séjourne déjà à La Mecque.',
+  isl:'‘Aïcha y entra en ihrâm sur l’ordre du Prophète ﷺ, après le pèlerinage d’adieu.',src:'Bukhârî 1784'},
+ {id:'nour',n:'Jabal al-Nour',v:'La Mecque',lat:21.45662,lon:39.857133,
+  txt:'La montagne de la grotte de Hirâ’, où le Prophète ﷺ se retirait avant la révélation.',
+  isl:'C’est là que descendirent les premiers versets : « Lis, au nom de ton Seigneur qui a créé. »',src:'Coran 96:1-5'},
+ {id:'thawr',n:'Jabal Thawr',v:'La Mecque',lat:21.3725329,lon:39.8553399,
+  txt:'La grotte où le Prophète ﷺ et Abou Bakr se réfugièrent trois nuits pendant l’Hégire, tandis que les Quraych les cherchaient.',
+  isl:'« Si vous ne lui portez pas secours, Allah l’a déjà secouru. »',src:'Coran 9:40'},
+ {id:'mina',n:'Mina',v:'La Mecque',lat:21.4146051,lon:39.894564,
+  txt:'La vallée des jours de Tachrîq, où les pèlerins lancent les pierres aux trois stèles et passent les nuits du Hajj.',
+  isl:'Les jours de Tachrîq sont les 11, 12 et 13 de dhoul-hijja.',src:'Coran 2:203'},
+ {id:'muzdalifah',n:'Muzdalifah',v:'La Mecque',lat:21.3878387,lon:39.914466,
+  txt:'Entre ‘Arafa et Mina : la nuit du 9 au 10 dhoul-hijja s’y passe à ciel ouvert, après la station de ‘Arafa.',
+  isl:'« Quand vous déferlez de ‘Arafât, mentionnez Allah auprès du Mash‘ar al-Harâm. »',src:'Coran 2:198'},
+ {id:'arafat',n:'Mont ‘Arafa',v:'La Mecque',lat:21.3548853,lon:39.984116,
+  txt:'La station du 9 dhoul-hijja, où les pèlerins demeurent jusqu’au coucher du soleil. C’est le cœur du Hajj.',
+  isl:'« Le Hajj, c’est ‘Arafa. »',src:'Tirmidhî 889'},
+ {id:'jinn',n:'Masjid al-Jinn',v:'La Mecque',lat:21.4334258,lon:39.8289381,
+  txt:'Selon la tradition, un groupe de djinns y écouta la récitation du Prophète ﷺ et crut en ce qu’il entendait.',
+  isl:'« Dis : il m’a été révélé qu’un groupe de djinns prêta l’oreille. »',src:'Coran 72:1'}
+];
+
+function distM(a,b,c,d){const R=6371000,r=Math.PI/180;const dLat=(c-a)*r,dLon=(d-b)*r;const s=Math.sin(dLat/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(s));}
+function human(m){return m<950?Math.round(m)+' m':(m/1000).toFixed(1).replace('.',',')+' km';}
+
+const placesEl=document.getElementById('places');
+function renderPlaces(pos){
+  placesEl.innerHTML='';
+  let arr=PLACES.map(x=>({...x,d:pos?distM(pos.coords.latitude,pos.coords.longitude,x.lat,x.lon):null}));
+  if(pos)arr.sort((a,b)=>a.d-b.d);
+  arr.forEach(x=>{
+    const el=document.createElement('div');
+    el.className='step place';
+    el.innerHTML='<div class="head"><div class="num">◎</div><div><div class="t">'+x.n+'</div><div class="h">'+x.v+(x.d!=null?' · '+human(x.d):'')+'</div></div></div>'+
+      '<div class="body"><p>'+x.txt+'</p><div class="note">'+x.isl+'</div><div class="src">'+x.src+'</div></div>';
+    el.querySelector('.head').addEventListener('click',()=>el.classList.toggle('open'));
+    placesEl.appendChild(el);
+  });
+}
+renderPlaces(null);
+
+let watchId=null, announced={}, lastPos=null;
+const geoTxt=document.getElementById('geoTxt'), geoSub=document.getElementById('geoSub'), geoDot=document.getElementById('geoDot');
+function announce(pl,d){
+  const bar=document.getElementById('livebar');
+  bar.textContent='Vous êtes actuellement à '+pl.n+', à '+human(d)+'.';
+  bar.classList.add('show');
+  if(navigator.vibrate)navigator.vibrate([20,60,20]);
+  clearTimeout(window.__lt);window.__lt=setTimeout(()=>bar.classList.remove('show'),7000);
+}
+function onPos(pos){
+  lastPos=pos;geoDot.classList.add('on');
+  const near=PLACES.map(x=>({...x,d:distM(pos.coords.latitude,pos.coords.longitude,x.lat,x.lon)})).sort((a,b)=>a.d-b.d);
+  const n=near[0];
+  if(n.d<400){geoTxt.textContent='Vous êtes à '+n.n;geoSub.textContent='À '+human(n.d)+' — '+n.v+'.';}
+  else{geoTxt.textContent='Position trouvée';geoSub.textContent='Le lieu le plus proche : '+n.n+', à '+human(n.d)+'.';}
+  if(n.d<250&&!announced[n.id]){announced[n.id]=true;announce(n,n.d);}
+  renderPlaces(pos);
+}
+function onErr(e){
+  geoDot.classList.remove('on');
+  geoTxt.textContent='Position indisponible';
+  geoSub.textContent=e.code===1?'Autorisez la position dans les réglages du navigateur.':'Cherchez un endroit plus dégagé, puis réessayez.';
+}
+document.getElementById('geoBtn').addEventListener('click',()=>{
+  if(!navigator.geolocation){geoSub.textContent='Cet appareil ne fournit pas la position.';return;}
+  geoSub.textContent='Recherche du signal…';
+  if(watchId!=null)navigator.geolocation.clearWatch(watchId);
+  watchId=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:4000,timeout:20000});
+});
 
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 </script>
