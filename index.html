@@ -89,6 +89,10 @@ details.more summary::-webkit-details-marker{display:none}
 details.more summary:after{content:' +';float:right}
 details.more[open] summary:after{content:' –'}
 details.more[open] summary{border-bottom:1px solid rgba(120,100,70,.12);margin-bottom:10px}
+label.f{display:block;font-size:.82rem;color:#7a6f5c;margin:12px 0 6px}
+input.f,textarea.f{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid rgba(120,100,70,.25);border-radius:12px;background:#fffdf8;font:inherit;color:inherit}
+textarea.f{min-height:120px;resize:vertical;line-height:1.5}
+input.f:focus,textarea.f:focus{outline:none;border-color:var(--green)}
 </style>
 </head>
 <body>
@@ -186,9 +190,20 @@ details.more[open] summary{border-bottom:1px solid rgba(120,100,70,.12);margin-b
   <p class="note">Votre position reste sur l’appareil : elle n’est ni enregistrée ni envoyée.</p>
 </section>
 
-</div>
+<section id="s-avis">
+  <h2>Votre avis</h2>
+  <p class="lead">Votre retour aide à rendre ce guide plus juste et plus doux. Rien ne quitte votre téléphone sans votre accord.</p>
+  <div class="card">
+    <label class="f" for="avName">Prénom, si vous le souhaitez</label>
+    <input class="f" id="avName" type="text" autocomplete="given-name" placeholder="Facultatif">
+    <label class="f" for="avText">Votre retour</label>
+    <textarea class="f" id="avText" placeholder="Ce qui vous a aidé, ce qui manque, ce qui vous a gêné…"></textarea>
+    <div class="row"><button id="avSend">Envoyer par e-mail</button><button id="avCopy">Copier</button></div>
+    <div class="note">Votre texte reste enregistré sur cet appareil. L’envoi ouvre votre messagerie, avec le message déjà écrit : vous pouvez le relire avant de l’envoyer.</div>
+  </div>
+</section>
 
-<div class="livebar" id="livebar"></div>
+</div><div class="livebar" id="livebar"></div>
 <div class="toast" id="toast"></div>
 
 <nav>
@@ -196,6 +211,7 @@ details.more[open] summary{border-bottom:1px solid rgba(120,100,70,.12);margin-b
   <a href="#duas" data-tab="duas"><span class="ic">✦</span>Invocations</a>
   <a href="#reperes" data-tab="reperes"><span class="ic">☰</span>Repères</a>
   <a href="#lieux" data-tab="lieux"><span class="ic">◎</span>Lieux</a>
+  <a href="#avis" data-tab="avis"><span class="ic">✎</span>Avis</a>
 </nav>
 
 <script>
@@ -399,6 +415,24 @@ document.querySelectorAll("#duas [data-audio]").forEach(row=>{
     if(act==="loop"){loopOn=!loopOn;player.loop=loopOn;b.classList.toggle("on",loopOn)}
   }));
 });
+
+// Avis
+(function(){
+  const n=document.getElementById("avName"),t=document.getElementById("avText");
+  if(!n||!t)return;
+  n.value=localStorage.getItem("omra_avis_nom")||"";
+  t.value=localStorage.getItem("omra_avis_txt")||"";
+  n.addEventListener("input",()=>localStorage.setItem("omra_avis_nom",n.value));
+  t.addEventListener("input",()=>localStorage.setItem("omra_avis_txt",t.value));
+  document.getElementById("avSend").addEventListener("click",()=>{
+    const corps=(t.value.trim()||"(sans texte)")+"\n\n— "+(n.value.trim()||"Un pèlerin");
+    location.href="mailto:lesouiri@yahoo.fr?subject="+encodeURIComponent("Avis — Ma Omra pas à pas")+"&body="+encodeURIComponent(corps);
+  });
+  document.getElementById("avCopy").addEventListener("click",async()=>{
+    try{await navigator.clipboard.writeText(t.value);toast("Votre avis est copié.");}
+    catch(e){toast("Copie impossible : sélectionnez le texte à la main.");}
+  });
+})();
 
 // Tabs
 document.querySelectorAll("nav a").forEach(a=>a.addEventListener("click",e=>{
