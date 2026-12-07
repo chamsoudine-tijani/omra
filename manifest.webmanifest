@@ -1,0 +1,16 @@
+{
+  "name": "Omra — guide du pèlerin",
+  "short_name": "Omra",
+  "description": "Guide pas à pas de la Omra, avec invocations audio, hors ligne.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F2E9",
+  "theme_color": "#0B2A22",
+  "lang": "fr",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
